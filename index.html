@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>یادآور روزانه</title>
+<meta name="theme-color" content="#0f0f12">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+<style>
+  :root{
+    --bg:#0f0f12;
+    --card:#18181e;
+    --card-border:#26262f;
+    --text:#eceaf2;
+    --muted:#8b8a97;
+    --accent:#8b5cf6;
+    --accent-soft:rgba(139,92,246,.15);
+    --danger:#f87171;
+    --ok:#34d399;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Vazirmatn", Tahoma, sans-serif;
+    min-height:100vh;
+    padding:20px 16px 60px;
+  }
+  .wrap{max-width:520px;margin:0 auto;}
+  header{margin-bottom:22px;}
+  h1{font-size:20px;margin:0 0 4px;font-weight:700;}
+  .sub{color:var(--muted);font-size:13px;line-height:1.7;}
+
+  .status{
+    display:flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--card-border);
+    border-radius:12px;padding:10px 14px;margin:14px 0 20px;font-size:13px;color:var(--muted);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);flex-shrink:0;}
+  .dot.on{background:var(--ok);}
+  .status button{
+    margin-inline-start:auto;
+    background:var(--accent);color:#fff;border:none;border-radius:8px;
+    padding:6px 12px;font-family:inherit;font-size:12px;cursor:pointer;
+  }
+
+  form{
+    background:var(--card);border:1px solid var(--card-border);
+    border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px;
+  }
+  label{font-size:12px;color:var(--muted);margin-bottom:6px;display:block;}
+  input[type=text], input[type=time]{
+    width:100%;background:#101014;border:1px solid var(--card-border);
+    color:var(--text);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;
+  }
+  input:focus{outline:none;border-color:var(--accent);}
+  .row{display:flex;gap:10px;}
+  .row > div{flex:1;}
+  .add-btn{
+    background:var(--accent);color:#fff;border:none;border-radius:10px;
+    padding:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:2px;
+  }
+  .add-btn:active{transform:scale(.98);}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    background:#101014;border:1px solid var(--card-border);color:var(--muted);
+    border-radius:20px;padding:8px 14px;font-family:inherit;font-size:12px;cursor:pointer;
+  }
+  .chip.selected{border-color:var(--accent);color:#fff;background:var(--accent);}
+
+  .section-title{font-size:13px;color:var(--muted);margin:0 0 10px;padding-inline-start:2px;}
+
+  .task{
+    background:var(--card);border:1px solid var(--card-border);border-radius:14px;
+    padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;
+  }
+  .task.active{border-color:var(--accent);background:linear-gradient(0deg,var(--accent-soft),var(--accent-soft)),var(--card);}
+  .task-info{flex:1;min-width:0;}
+  .task-title{font-size:14px;font-weight:700;margin-bottom:4px;word-break:break-word;}
+  .task-time{font-size:12px;color:var(--muted);direction:ltr;text-align:right;}
+  .task-badge{
+    font-size:10px;background:var(--accent);color:#fff;padding:2px 8px;border-radius:20px;
+    margin-inline-start:8px;
+  }
+  .task-badge.expired{background:var(--danger);}
+  .del-btn{
+    background:none;border:none;color:var(--muted);cursor:pointer;
+    font-size:18px;line-height:1;padding:4px 8px;flex-shrink:0;
+  }
+  .del-btn:hover{color:var(--danger);}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:30px 10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>یادآور روزانه</h1>
+    <div class="sub">کار رو بگو و بگو تا کِی مهلت داری. تا وقتی این صفحه باز باشه، هر ساعت یه نوتیف یادآوری می‌گیری تا سررسیدش.</div>
+  </header>
+
+  <div class="status">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">وضعیت نوتیفیکیشن نامشخص</span>
+    <button id="permBtn">فعال‌سازی نوتیف</button>
+  </div>
+
+  <form id="taskForm">
+    <div>
+      <label for="title">عنوان کار</label>
+      <input type="text" id="title" placeholder="مثلاً: تکالیف گروه فرانت" required>
+    </div>
+
+    <div>
+      <label>تا کِی مهلت داری؟</label>
+      <div class="chip-row" id="deadlineChips">
+        <button type="button" class="chip" data-preset="tonight">تا آخر امشب</button>
+        <button type="button" class="chip" data-preset="tomorrow-morning">فردا صبح</button>
+        <button type="button" class="chip" data-preset="tomorrow-noon">فردا ظهر</button>
+        <button type="button" class="chip" data-preset="tomorrow-night">فردا شب</button>
+        <button type="button" class="chip" data-preset="2days">۲ روز دیگه</button>
+        <button type="button" class="chip" data-preset="week">هفته‌ی دیگه</button>
+      </div>
+    </div>
+
+    <div>
+      <label>هر چند وقت یادآوری کنم؟</label>
+      <div class="chip-row" id="intervalChips">
+        <button type="button" class="chip" data-hours="1">هر ۱ ساعت</button>
+        <button type="button" class="chip" data-hours="2">هر ۲ ساعت</button>
+        <button type="button" class="chip" data-hours="3">هر ۳ ساعت</button>
+        <button type="button" class="chip" data-hours="4">هر ۴ ساعت</button>
+      </div>
+    </div>
+
+    <button type="submit" class="add-btn">افزودن یادآور</button>
+  </form>
+
+  <div class="section-title">کارهای در انتظار</div>
+  <div id="taskList"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
